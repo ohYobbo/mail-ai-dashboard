@@ -1,0 +1,64 @@
+// 项目的 Prisma 数据模型定义。
+// Prisma schema for the project's persistent data model.
+//
+// 这里定义了登录、邮箱授权和报表存储所需的核心表结构。
+// It defines the core tables used by login, mail authorization, and report storage.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MailAuthStatus {
+  ACTIVE
+  EXPIRED
+  INVALID
+}
+
+enum ReportStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  mailAuth     MailAccountAuth?
+  reports      Report[]
+}
+
+model MailAccountAuth {
+  id           String         @id @default(cuid())
+  userId       String         @unique
+  email        String
+  authCode     String
+  authorized   Boolean        @default(true)
+  status       MailAuthStatus @default(ACTIVE)
+  lastSyncedAt DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  userId     String
+  title      String
+  startDate  DateTime
+  endDate    DateTime
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  status     ReportStatus @default(PENDING)
+  emailCount Int          @default(0)
+  summary    String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+}

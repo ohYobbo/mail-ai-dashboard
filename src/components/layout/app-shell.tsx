@@ -1,3 +1,10 @@
+/**
+ * 已登录用户的主应用壳层。
+ * Main authenticated application shell.
+ *
+ * 它负责渲染侧边栏、顶部栏以及内部页面共用的内容容器。
+ * It renders the shared sidebar, top bar, and constrained content container used by internal pages.
+ */
 "use client";
 
 import {
@@ -17,7 +24,7 @@ const menuItems = [
   {
     key: "/dashboard",
     icon: <DashboardOutlined />,
-    label: <Link href="/dashboard">Dashboard</Link>,
+    label: <Link href="/dashboard">仪表盘</Link>,
   },
   {
     key: "/reports",
@@ -31,6 +38,7 @@ const menuItems = [
   },
 ];
 
+// 应用主壳层组件，负责统一后台页面的导航和内容区域。
 export function AppShell({ children }: PropsWithChildren) {
   const pathname = usePathname();
 
@@ -48,11 +56,12 @@ export function AppShell({ children }: PropsWithChildren) {
             <Typography.Title level={4} className="!mb-0">
               Mail AI
             </Typography.Title>
-            <Typography.Text type="secondary">Dashboard</Typography.Text>
+            <Typography.Text type="secondary">邮件分析后台</Typography.Text>
           </div>
         </div>
         <Menu
           mode="inline"
+          // 根据当前路径高亮对应菜单项。
           selectedKeys={[pathname]}
           items={menuItems}
           className="border-e-0 px-3"

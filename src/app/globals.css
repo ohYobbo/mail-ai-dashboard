@@ -1,3 +1,10 @@
+/*
+ * 整个应用的全局样式表。
+ * Global stylesheet for the entire app.
+ *
+ * 这里引入 Ant Design 的 reset、启用 Tailwind v4，并定义共享 CSS 变量。
+ * It imports Ant Design reset styles, enables Tailwind v4 tokens, and defines shared CSS variables.
+ */
 @import "antd/dist/reset.css";
 @import "tailwindcss";
 
