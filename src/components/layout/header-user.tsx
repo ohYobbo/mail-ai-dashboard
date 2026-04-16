@@ -1,36 +1,27 @@
-/**
- * 顶部栏用户信息组件。
- * Header user widget.
- *
- * 它展示当前登录用户信息，并提供退出登录操作。
- * It shows the current session user and exposes the logout action in the top navigation.
- */
 "use client";
 
-import { LogoutOutlined, UserOutlined } from "@ant-design/icons";
-import { Avatar, Button, Space, Typography } from "antd";
 import { signOut, useSession } from "next-auth/react";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 
-// 顶栏右侧用户区域，显示当前用户并提供退出登录能力。
 export function HeaderUser() {
   const { data } = useSession();
+  const initials = (data?.user?.name ?? "Admin").slice(0, 2).toUpperCase();
 
   return (
-    <Space size={12}>
-      <Avatar icon={<UserOutlined />} />
-      <div className="hidden text-right md:block">
-        <Typography.Text className="block font-medium">
+    <div className="cal-pill flex items-center gap-3 rounded-[20px] px-3 py-2">
+      <Avatar fallback={initials} />
+      <div className="hidden min-w-0 md:block">
+        <p className="truncate text-sm font-semibold text-foreground">
           {data?.user?.name ?? "Admin"}
-        </Typography.Text>
-        <Typography.Text type="secondary">{data?.user?.email}</Typography.Text>
+        </p>
+        <p className="truncate text-xs text-muted">
+          {data?.user?.email ?? "admin@example.com"}
+        </p>
       </div>
-      <Button
-        icon={<LogoutOutlined />}
-        // 退出后回到登录页，保证会话切换路径清晰。
-        onClick={() => signOut({ callbackUrl: "/login" })}
-      >
-        退出登录
+      <Button variant="ghost" size="sm" onClick={() => signOut({ callbackUrl: "/login" })}>
+        退出
       </Button>
-    </Space>
+    </div>
   );
 }

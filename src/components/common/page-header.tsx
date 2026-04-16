@@ -1,41 +1,28 @@
-/*
- * @Author: chen
- * @Date: 2026-04-08 16:44:17
- * @Description: 
- */
-/**
- * 共享页面头组件。
- * Shared page header component.
- *
- * 它统一了各页面的标题、副标题和右侧操作区样式。
- * It standardizes the title, subtitle, and optional action area across pages.
- */
-import { Typography } from "antd";
-
 interface PageHeaderProps {
-  // 页面主标题。
   title: string;
-  // 页面说明文字。
   description?: string;
-  // 标题区右侧操作区域。
   extra?: React.ReactNode;
+  eyebrow?: string;
 }
 
-// 页面头部组件，统一标题区和右侧操作区布局。
-export function PageHeader({ title, description, extra }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  extra,
+  eyebrow = "Overview",
+}: PageHeaderProps) {
   return (
-    <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-      <div>
-        <Typography.Title level={2} className="mb-1!">
+    <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="max-w-3xl">
+        <p className="cal-eyebrow mb-2 text-[11px] font-semibold text-muted">{eyebrow}</p>
+        <h1 className="cal-title text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
           {title}
-        </Typography.Title>
+        </h1>
         {description ? (
-          <Typography.Paragraph type="secondary" className="mb-0!">
-            {description}
-          </Typography.Paragraph>
+          <p className="mt-3 text-base leading-7 text-muted">{description}</p>
         ) : null}
       </div>
-      {extra ? <div>{extra}</div> : null}
+      {extra ? <div className="shrink-0">{extra}</div> : null}
     </div>
   );
 }

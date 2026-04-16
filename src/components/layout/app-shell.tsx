@@ -1,82 +1,74 @@
-/**
- * 已登录用户的主应用壳层。
- * Main authenticated application shell.
- *
- * 它负责渲染侧边栏、顶部栏以及内部页面共用的内容容器。
- * It renders the shared sidebar, top bar, and constrained content container used by internal pages.
- */
 "use client";
 
-import {
-  DashboardOutlined,
-  FileTextOutlined,
-  MailOutlined,
-} from "@ant-design/icons";
-import { Layout, Menu, Typography } from "antd";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PropsWithChildren } from "react";
+import { cn } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
 import { HeaderUser } from "./header-user";
 
-const { Header, Sider, Content } = Layout;
-
-const menuItems = [
-  {
-    key: "/dashboard",
-    icon: <DashboardOutlined />,
-    label: <Link href="/dashboard">仪表盘</Link>,
-  },
-  {
-    key: "/reports",
-    icon: <FileTextOutlined />,
-    label: <Link href="/reports">分析报表</Link>,
-  },
-  {
-    key: "/mail-auth",
-    icon: <MailOutlined />,
-    label: <Link href="/mail-auth">邮箱授权</Link>,
-  },
+const navItems = [
+  { href: "/dashboard", label: "概览" },
+  { href: "/reports", label: "报告" },
+  { href: "/mail-auth", label: "邮箱授权" },
 ];
 
-// 应用主壳层组件，负责统一后台页面的导航和内容区域。
 export function AppShell({ children }: PropsWithChildren) {
   const pathname = usePathname();
 
   return (
-    <Layout className="min-h-screen">
-      <Sider
-        breakpoint="lg"
-        collapsedWidth={72}
-        theme="light"
-        width={240}
-        className="border-r border-border-color/80"
-      >
-        <div className="flex h-16 items-center px-6">
-          <div>
-            <Typography.Title level={4} className="!mb-0">
-              Mail AI
-            </Typography.Title>
-            <Typography.Text type="secondary">邮件分析后台</Typography.Text>
+    <div className="app-shell-grid min-h-screen px-3 py-3 md:px-5 md:py-5">
+      <div className="mx-auto flex min-h-[calc(100vh-24px)] w-full max-w-[1480px] gap-4">
+        <aside className="cal-panel flex min-h-[calc(100vh-24px)] w-[270px] flex-col rounded-[30px] px-5 py-5">
+          <div className="rounded-[20px] bg-white/80 p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 text-sm font-semibold text-white">
+                MA
+              </div>
+              <div>
+                <p className="text-lg font-semibold text-foreground">Mail AI</p>
+                <p className="text-sm text-muted">工作台</p>
+              </div>
+            </div>
           </div>
+
+          <nav className="mt-8 flex flex-1 flex-col gap-2">
+            {navItems.map((item) => {
+              const active = pathname === item.href;
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center rounded-[18px] border border-transparent px-4 py-3 text-sm font-medium transition-all duration-200",
+                    active
+                      ? "bg-slate-950 !text-white"
+                      : "text-muted hover:-translate-y-0.5 hover:border-slate-200/80 hover:bg-white hover:text-foreground hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)]",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <div className="min-h-full flex-1">
+          <header className="cal-panel flex flex-col gap-4 rounded-[30px] border border-border px-5 py-5 md:flex-row md:items-center md:justify-between md:px-8">
+            <div>
+              <h2 className="cal-title text-3xl font-semibold">Mail AI Dashboard</h2>
+            </div>
+            <HeaderUser />
+          </header>
+
+          <main className="pt-4">
+            <Card className="rounded-[30px]">
+              <CardContent className="p-5 md:p-8">{children}</CardContent>
+            </Card>
+          </main>
         </div>
-        <Menu
-          mode="inline"
-          // 根据当前路径高亮对应菜单项。
-          selectedKeys={[pathname]}
-          items={menuItems}
-          className="border-e-0 px-3"
-        />
-      </Sider>
-
-      <Layout>
-        <Header className="flex h-16 items-center justify-end border-b border-border-color/80 bg-surface px-4 md:px-6">
-          <HeaderUser />
-        </Header>
-
-        <Content className="bg-background px-4 py-6 md:px-6">
-          <div className="mx-auto max-w-7xl">{children}</div>
-        </Content>
-      </Layout>
-    </Layout>
+      </div>
+    </div>
   );
 }

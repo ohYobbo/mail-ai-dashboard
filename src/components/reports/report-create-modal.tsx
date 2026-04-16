@@ -1,85 +1,104 @@
-/**
- * 新建报表弹窗。
- * Report creation modal.
- *
- * 它负责收集用户选择的时间范围，并转换成后端需要的 ISO 时间戳。
- * It collects a date range from the user and normalizes it into backend-ready ISO timestamps.
- */
 "use client";
 
-import { DatePicker, Form, Modal } from "antd";
-import dayjs, { Dayjs } from "dayjs";
+import dayjs from "dayjs";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Dialog } from "@/components/ui/dialog";
 
 interface ReportCreateModalProps {
-  // 控制弹窗开关。
   open: boolean;
-  // 控制确认按钮的提交加载状态。
   submitting: boolean;
-  // 点击取消时触发。
   onCancel: () => void;
-  // 表单校验通过后的提交函数。
   onSubmit: (values: { startDate: string; endDate: string }) => Promise<void>;
 }
 
-interface ReportRangeForm {
-  // 日期区间选择结果。
-  range: [Dayjs, Dayjs];
-}
-
-// 新建报表弹窗组件，负责日期区间输入和提交。
 export function ReportCreateModal({
   open,
   submitting,
   onCancel,
   onSubmit,
 }: ReportCreateModalProps) {
-  const [form] = Form.useForm<ReportRangeForm>();
+  const defaultDate = dayjs().subtract(1, "day").format("YYYY-MM-DD");
+  const [startDate, setStartDate] = useState(defaultDate);
+  const [endDate, setEndDate] = useState(defaultDate);
+  const [error, setError] = useState<string>();
 
-  // 点击确认后校验表单并把日期范围转换成标准时间戳。
-  const handleOk = async () => {
-    // 表单里选的是日期，所以这里要扩展成当天开始和结束的 ISO 边界时间。
-    // The form stores day values, so the modal expands them to full-day ISO boundaries.
-    const values = await form.validateFields();
-
-    await onSubmit({
-      startDate: values.range[0].startOf("day").toISOString(),
-      endDate: values.range[1].endOf("day").toISOString(),
-    });
-
-    // 提交成功后重置表单，避免下次打开时残留旧值。
-    form.resetFields();
+  const reset = () => {
+    setStartDate(defaultDate);
+    setEndDate(defaultDate);
+    setError(undefined);
   };
 
-  // 关闭弹窗时同步清理表单状态。
-  const handleCancel = () => {
-    form.resetFields();
-    onCancel();
+  const handleSubmit = async () => {
+    if (!startDate || !endDate) {
+      setError("请选择开始和结束日期。");
+      return;
+    }
+
+    if (startDate > endDate) {
+      setError("开始日期不能晚于结束日期。");
+      return;
+    }
+
+    setError(undefined);
+    await onSubmit({
+      startDate: dayjs(startDate).startOf("day").toISOString(),
+      endDate: dayjs(endDate).endOf("day").toISOString(),
+    });
+    reset();
   };
 
   return (
-    <Modal
-      title="新建分析报表"
+    <Dialog
       open={open}
-      okText="创建报表"
-      cancelText="取消"
-      onOk={() => void handleOk()}
-      onCancel={handleCancel}
-      confirmLoading={submitting}
-      destroyOnClose
+      onClose={() => {
+        reset();
+        onCancel();
+      }}
+      title="新建报告"
+      description="选择一个日期范围，系统会按自然日生成对应时间段的邮件报告。"
+      footer={
+        <div className="flex items-center justify-end gap-3">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              reset();
+              onCancel();
+            }}
+          >
+            取消
+          </Button>
+          <Button onClick={() => void handleSubmit()} disabled={submitting}>
+            {submitting ? "生成中…" : "生成报告"}
+          </Button>
+        </div>
+      }
     >
-      <Form
-        form={form}
-        layout="vertical"
-        initialValues={{ range: [dayjs().subtract(1, "day"), dayjs().subtract(1, "day")] }}
-      >
-        <Form.Item
-          label="分析时间范围"
-          name="range"
-          rules={[{ required: true, message: "请选择开始时间和结束时间" }]}
-        >
-          <DatePicker.RangePicker className="w-full" />
-        </Form.Item>
-      </Form>
-    </Modal>
+      <div className="space-y-5">
+        <Field label="开始日期">
+          <DatePicker value={startDate} onChange={setStartDate} />
+        </Field>
+        <Field label="结束日期">
+          <DatePicker value={endDate} onChange={setEndDate} />
+        </Field>
+        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      </div>
+    </Dialog>
+  );
+}
+
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-sm font-medium text-foreground">{label}</span>
+      {children}
+    </label>
   );
 }
